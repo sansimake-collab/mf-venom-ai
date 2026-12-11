@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08111f">
+  <meta name="description" content="MF VENOM AI Scanner - Forex signal assistant for Android">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <title>MF VENOM AI Scanner</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">MF</div>
+    <div class="brand-copy"><strong>VENOM AI</strong><span>MOBILE SCANNER V2</span></div>
+    <div class="live-pill"><i></i><span id="liveLabel">พร้อมใช้งาน</span></div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero panel">
+      <div class="hero-row">
+        <div><div class="eyebrow">AI MARKET SCANNER</div><h1>วิเคราะห์ก่อนเข้าออเดอร์</h1></div>
+        <div class="version">V2.0</div>
+      </div>
+      <div class="mode-tabs" role="tablist" aria-label="ประเภทตลาด">
+        <button class="mode-tab active" data-mode="forex">FOREX</button>
+        <button class="mode-tab" data-mode="otc">IQ OPTION OTC</button>
+      </div>
+      <div id="otcNotice" class="notice warning hidden">
+        <b>ยังไม่มีข้อมูล OTC ที่ยืนยันแหล่งที่มา</b>
+        <p>ราคา Forex ภายนอกไม่ใช่ราคา OTC ของ IQ Option จึงระงับสัญญาณ OTC ไว้ก่อน กรุณาใช้ฟีด OTC ที่ได้รับอนุญาตและตรงกับแพลตฟอร์ม</p>
+      </div>
+      <div class="controls">
+        <label>คู่เงิน
+          <select id="symbol">
+            <option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option>
+            <option>AUD/USD</option><option>USD/CHF</option><option>USD/CAD</option>
+            <option>NZD/USD</option><option>EUR/JPY</option><option>GBP/JPY</option>
+          </select>
+        </label>
+        <label>กรอบเวลา
+          <select id="interval"><option value="1min">M1</option><option value="5min">M5</option></select>
+        </label>
+        <label>อายุสัญญา
+          <select id="expiry"><option value="120">2 นาที</option><option value="60">1 นาที</option><option value="180">3 นาที</option><option value="300">5 นาที</option></select>
+        </label>
+      </div>
+      <div class="actions">
+        <button id="scanBtn" class="btn primary">เริ่มสแกน</button>
+        <button id="stopBtn" class="btn secondary" disabled>หยุด</button>
+        <button id="onceBtn" class="btn ghost">ทดสอบ 1 ครั้ง</button>
+      </div>
+      <div class="status-line"><span class="pulse-dot"></span><span id="status">กรุณาตั้งค่า API Key ก่อนเริ่ม</span></div>
+    </section>
+
+    <section class="signal panel">
+      <div class="section-head"><div><div class="eyebrow">LATEST SIGNAL</div><h2>ผลการวิเคราะห์</h2></div><span id="signalTime" class="muted">ยังไม่มีข้อมูล</span></div>
+      <div class="signal-main">
+        <div id="direction" class="direction wait">WAIT</div>
+        <div class="score-wrap"><div class="score-number"><span id="score">--</span><small>/100</small></div><div class="muted">คะแนนโมเดล</div></div>
+      </div>
+      <div class="meter"><div id="meterFill"></div></div>
+      <div class="metric-grid">
+        <div class="metric"><span>ราคาล่าสุด</span><b id="lastPrice">--</b></div>
+        <div class="metric"><span>RSI (14)</span><b id="rsi">--</b></div>
+        <div class="metric"><span>แนวโน้ม</span><b id="trend">--</b></div>
+        <div class="metric"><span>แหล่งข้อมูล</span><b id="source">Twelve Data</b></div>
+      </div>
+      <div class="countdown-box"><div><span class="muted">ตัวจับเวลาอายุสัญญา</span><b id="timer">02:00</b></div><button id="resetTimer" class="btn small secondary">เริ่มใหม่</button></div>
+      <p class="disclaimer">คะแนนเป็นคะแนนจากกฎทางเทคนิค ไม่ใช่เปอร์เซ็นต์โอกาสชนะ และไม่ใช่คำรับประกันผลลัพธ์</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><div><div class="eyebrow">PRICE ACTION</div><h2>กราฟราคาล่าสุด</h2></div><span class="muted" id="chartLabel">รอข้อมูล</span></div>
+      <canvas id="chart" height="190"></canvas>
+      <div class="legend"><span><i class="bull"></i> ราคาปิดสูงขึ้น</span><span><i class="bear"></i> ราคาปิดลดลง</span></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><div><div class="eyebrow">AI REASONING</div><h2>เหตุผลของสัญญาณ</h2></div></div>
+      <ul id="reasons" class="reasons"><li>รอข้อมูลตลาดเพื่อเริ่มวิเคราะห์</li></ul>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><div><div class="eyebrow">PERFORMANCE LOG</div><h2>บันทึกผลออเดอร์</h2></div><button id="clearHistory" class="text-btn">ล้าง</button></div>
+      <div class="stats">
+        <div><b id="wins">0</b><span>WIN</span></div><div><b id="losses">0</b><span>LOSS</span></div><div><b id="winrate">--</b><span>WIN RATE</span></div>
+      </div>
+      <div class="result-actions">
+        <button class="btn win" id="winBtn">บันทึก WIN</button>
+        <button class="btn loss" id="lossBtn">บันทึก LOSS</button>
+        <button class="btn secondary" id="drawBtn">DRAW</button>
+      </div>
+      <div id="history" class="history"><p class="muted">ยังไม่มีประวัติ</p></div>
+    </section>
+
+    <section class="panel settings">
+      <div class="section-head"><div><div class="eyebrow">DATA CONNECTION</div><h2>ตั้งค่าแหล่งข้อมูล</h2></div></div>
+      <label>Twelve Data API Key
+        <input id="apiKey" type="password" autocomplete="off" placeholder="วาง API Key ของคุณที่นี่">
+      </label>
+      <div class="actions"><button id="saveKey" class="btn secondary">บันทึก API Key ในเครื่องนี้</button><button id="notifyBtn" class="btn ghost">เปิดการแจ้งเตือน</button></div>
+      <p class="help">ข้อมูล Forex ดึงจาก Twelve Data ผ่านอินเทอร์เน็ต ตรวจสอบโควตาและสิทธิ์ข้อมูล 1min/5min ของแพ็กเกจก่อนใช้ API Key จะเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น แต่ไม่ควรใช้บนเครื่องสาธารณะ</p>
+      <div class="notice warning"><b>เกี่ยวกับ OTC</b><p>โหมด OTC แสดงสถานะ WAIT จนกว่าจะเชื่อมต่อแหล่งข้อมูล OTC ที่ได้รับอนุญาตและตรวจสอบว่าราคา/เวลาแท่งตรงกับ IQ Option ไม่มีการเดาราคาหรือใช้ข้อมูล Forex แทน OTC</p></div>
+    </section>
+
+    <footer>MF VENOM AI • Decision-support tool only • ไม่ส่งคำสั่งซื้อขายอัตโนมัติ</footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
